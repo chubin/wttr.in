@@ -222,9 +222,13 @@ func ParseOptionsInFilename(filename string, cfg *defs.WttrInOptions) (*options.
 		return nil, "", fmt.Errorf("config required")
 	}
 
-	// 1. Normalize filename
-	name := strings.TrimSuffix(strings.ToLower(filename), ".png")
-	name = strings.TrimSuffix(name, ".PNG") // just in case
+	// 1. Normalize filename. The option parts keep their case: short flags
+	// are case-sensitive (q is no-caption, Q is no-city, t is transparency,
+	// T is no-terminal).
+	name := filename
+	if strings.HasSuffix(strings.ToLower(name), ".png") {
+		name = name[:len(name)-len(".png")]
+	}
 
 	if name == "" {
 		return &options.Options{Output: "png"}, "", nil
@@ -236,7 +240,7 @@ func ParseOptionsInFilename(filename string, cfg *defs.WttrInOptions) (*options.
 		return &options.Options{Output: "png"}, "", nil
 	}
 
-	location := parts[0]
+	location := strings.ToLower(parts[0])
 	location = strings.ReplaceAll(location, "+", " ") // standard wttr.in normalization
 
 	// 3. Build fake query string from the remaining parts
@@ -246,6 +250,11 @@ func ParseOptionsInFilename(filename string, cfg *defs.WttrInOptions) (*options.
 		part = strings.TrimSpace(part)
 		if part == "" {
 			continue
+		}
+
+		// Dimensions and key=value options are case-insensitive.
+		if strings.ContainsAny(part, "xX=") {
+			part = strings.ToLower(part)
 		}
 
 		// Special case: dimension tokens (most common in PNG URLs)
