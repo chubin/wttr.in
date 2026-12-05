@@ -29,8 +29,44 @@ var currentWeatherFixture = domain.WeatherRaw(`{
     "windspeedKmph": "10",
     "windspeedMiles": "6"
   }],
-  "request": [{"query": "Thibodaux", "type": "City"}]
+  "request": [{"query": "Thibodaux", "type": "City"}],
+  "weather": [{
+    "date": "2026-06-04",
+    "maxtempC": "21",
+    "maxtempF": "70",
+    "mintempC": "9",
+    "mintempF": "48"
+  }]
 }`)
+
+func TestRenderHighAndLowTemperatures(t *testing.T) {
+	for name, tc := range map[string]struct {
+		opts *options.Options
+		want string
+	}{
+		"metric": {
+			opts: &options.Options{Format: "%H %L"},
+			want: "+21°C +9°C",
+		},
+		"imperial": {
+			opts: &options.Options{Format: "%H %L", UseImperial: true},
+			want: "+70°F +48°F",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			out, err := NewOnelineRenderer().Render(domain.Query{
+				Options: tc.opts,
+				Weather: &currentWeatherFixture,
+			}, nil)
+			if err != nil {
+				t.Fatalf("Render() error = %v", err)
+			}
+			if got := string(out.Content); got != tc.want {
+				t.Fatalf("Render() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
 
 func TestRenderPrecipitationUsesInchesForImperialFormats(t *testing.T) {
 	for name, opts := range map[string]*options.Options{

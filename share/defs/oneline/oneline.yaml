@@ -28,6 +28,16 @@ format_specifiers:
     description: "Current temperature (with sign, °C by default, °F with ?F or imperial mode)"
     example: "+7°C  or  -3°F"
 
+  - name: high_temperature
+    letter: "H"
+    description: "Today's high temperature (with sign, °C by default, °F with ?F or imperial mode)"
+    example: "+21°C  or  +70°F"
+
+  - name: low_temperature
+    letter: "L"
+    description: "Today's low temperature (with sign, °C by default, °F with ?F or imperial mode)"
+    example: "+9°C  or  +48°F"
+
   - name: dew_point
     letter: "e"
     description: "Dew point (with sign, °C by default, °F with ?u or imperial mode)"

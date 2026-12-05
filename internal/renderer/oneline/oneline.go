@@ -91,6 +91,8 @@ var placeholderRenderers = map[rune]RenderFunc{
 	'x': RenderConditionPlain,
 	'i': RenderConditionCode,
 	't': RenderTemperature,
+	'H': RenderHighTemperature,
+	'L': RenderLowTemperature,
 	'e': RenderDewPoint,
 	'f': RenderFeelsLike,
 	'w': RenderWind,

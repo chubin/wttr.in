@@ -20,6 +20,10 @@ type ParsedCurrentCondition struct {
 	TempF          float64
 	FeelsLikeC     float64
 	FeelsLikeF     float64
+	HighC          float64
+	HighF          float64
+	LowC           float64
+	LowF           float64
 	DewPointC      float64
 	DewPointF      float64
 	Humidity       int     // 0–100
@@ -99,7 +103,17 @@ func ParseCurrentCondition(raw []byte) (*ParsedCurrentCondition, error) {
 		dewC = dewPointMagnus(tempC, humidity)
 		dewF = dewC*9/5 + 32
 	}
-	
+
+	// The first forecast day contains today's high and low temperatures.
+	var highC, highF, lowC, lowF float64
+	if len(full.Weather) > 0 {
+		day := full.Weather[0]
+		highC, _ = strconv.ParseFloat(day.MaxTempC, 64)
+		highF, _ = strconv.ParseFloat(day.MaxTempF, 64)
+		lowC, _ = strconv.ParseFloat(day.MinTempC, 64)
+		lowF, _ = strconv.ParseFloat(day.MinTempF, 64)
+	}
+
 	// ── Location fallback ──────────────────────────────────────────────────────
 	locName := "?"
 	if len(full.Request) > 0 {
@@ -116,6 +130,10 @@ func ParseCurrentCondition(raw []byte) (*ParsedCurrentCondition, error) {
 		TempF:            tempF,
 		FeelsLikeC:       feelsC,
 		FeelsLikeF:       feelsF,
+		HighC:            highC,
+		HighF:            highF,
+		LowC:             lowC,
+		LowF:             lowF,
 		DewPointC:        dewC,
 		DewPointF:        dewF,
 		Humidity:         humidity,
