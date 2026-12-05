@@ -54,6 +54,20 @@ func RenderFeelsLike(ctx *RenderContext) string {
 	return formatSignedDegrees(val, unit)
 }
 
+func RenderHighTemperature(ctx *RenderContext) string {
+	if usesImperialUnits(ctx) {
+		return formatSignedDegrees(ctx.Data.HighF, "°F")
+	}
+	return formatSignedDegrees(ctx.Data.HighC, "°C")
+}
+
+func RenderLowTemperature(ctx *RenderContext) string {
+	if usesImperialUnits(ctx) {
+		return formatSignedDegrees(ctx.Data.LowF, "°F")
+	}
+	return formatSignedDegrees(ctx.Data.LowC, "°C")
+}
+
 func RenderDewPoint(ctx *RenderContext) string {
 	var val float64
 	var unit string
