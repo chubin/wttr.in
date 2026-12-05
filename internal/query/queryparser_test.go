@@ -114,3 +114,43 @@ func TestTransparencyFlag(t *testing.T) {
 		}
 	}
 }
+
+func TestCaseSensitiveFlagsInFilename(t *testing.T) {
+	assert := assert.New(t)
+	wttrOps, load_err := defs.LoadDefsFromAssets()
+	assert.NoError(load_err, "LoadDefs")
+
+	// Short flags are case-sensitive in PNG filenames, as in query strings.
+	for _, filename := range []string{"Oymyakon_0pqQ_M_T_F_I_A.png", "Oymyakon_0pqQ_M_T_F_I_A.PNG"} {
+		result, location, err := query.ParseOptionsInFilename(filename, wttrOps)
+		if !assert.NoError(err, "NoError: %s", filename) {
+			continue
+		}
+		assert.Equal("oymyakon", location, "location: %s", filename)
+		assert.True(result.NoCaption, "NoCaption (q): %s", filename)
+		assert.True(result.NoCity, "NoCity (Q): %s", filename)
+		assert.True(result.UseMsForWind, "UseMsForWind (M): %s", filename)
+		assert.True(result.NoTerminal, "NoTerminal (T): %s", filename)
+		assert.True(result.NoFollowLine, "NoFollowLine (F): %s", filename)
+		assert.True(result.InvertedColors, "InvertedColors (I): %s", filename)
+		assert.True(result.ForceAnsi, "ForceAnsi (A): %s", filename)
+		assert.NotEqual(150, result.Transparency, "T is not t: %s", filename)
+	}
+
+	// The same through a request, as for https://wttr.in/Oymyakon_0pqQ_T_F.png
+	p := query.NewQueryParser(wttrOps)
+	r := httptest.NewRequest(http.MethodGet, "/Oymyakon_0pqQ_T_F.png", nil)
+	if result, err := p.Parse(nil, r, &options.Options{}); assert.NoError(err, "Parse") {
+		assert.True(result.NoCaption, "NoCaption (q)")
+		assert.True(result.NoCity, "NoCity (Q)")
+		assert.True(result.NoTerminal, "NoTerminal (T)")
+		assert.True(result.NoFollowLine, "NoFollowLine (F)")
+	}
+
+	// Dimensions and key=value options stay case-insensitive.
+	result, _, err := query.ParseOptionsInFilename("Oymyakon_LANG=DE_T=200.png", wttrOps)
+	if assert.NoError(err) {
+		assert.Equal("de", result.Lang)
+		assert.Equal(200, result.Transparency)
+	}
+}
