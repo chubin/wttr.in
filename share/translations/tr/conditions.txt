@@ -13,27 +13,27 @@
 230: Kar fırtınası					: Blizzard
 248: Sisli						: Fog
 260: Donan sis						: Freezing fog
-263: Yer yer hafif donan çisenti			: Patchy light drizzle
-266: Yer yer donan çisenti				: Light drizzle
+263: Yer yer hafif çisenti				: Patchy light drizzle
+266: Hafif çisenti					: Light drizzle
 281: Donan çisenti					: Freezing drizzle
-284: Kuvvetli don					: Heavy freezing drizzle
+284: Kuvvetli donan çisenti				: Heavy freezing drizzle
 293: Yer yer hafif yağmurlu				: Patchy light rain
 296: Hafif yağmurlu					: Light rain
 299: Zaman zaman orta kuvvette yağmur			: Moderate rain at times
 302: Orta kuvvette yağmur				: Moderate rain
 305: Zaman zaman şiddetli yağmur			: Heavy rain at times
 308: Şiddetli yağmur					: Heavy rain
-311: Ayaz ile hafif yağmur				: Light freezing rain
-314: Ayaz ile orta kuvvette veya şiddetli yağmur	: Moderate or heavy freezing rain
+311: Hafif donan yağmur					: Light freezing rain
+314: Orta kuvvette veya şiddetli donan yağmur		: Moderate or heavy freezing rain
 317: Hafif karla karışık yağmur				: Light sleet
-320: Orta kuvvette veya şiddetli sulu kar		: Moderate or heavy sleet
+320: Orta kuvvette veya şiddetli karla karışık yağmur	: Moderate or heavy sleet
 323: Yer yer hafif kar yağışı				: Patchy light snow
 326: Hafif kar yağışı					: Light snow
 329: Yer yer orta şiddette kar yağışı			: Patchy moderate snow
 332: Orta kuvvette kar yağışı				: Moderate snow
 335: Yer yer kuvvetli kar yağışı			: Patchy heavy snow
 338: Kuvvetli kar yağışı				: Heavy snow
-350: Dolu yağışı					: Ice pellets
+350: Buz taneleri					: Ice pellets
 353: Hafif sağanak yağmur				: Light rain shower
 356: Orta kuvvette veya şiddetli sağanak yağmur		: Moderate or heavy rain shower
 359: Sel riski olan şiddetli sağanak yağmur		: Torrential rain shower
