@@ -1,3 +1,33 @@
+: ਗਰਜ-ਤੂਫ਼ਾਨ ਨਾਲ ਭਾਰੀ ਮੀਂਹ ਅਤੇ ਗੜੇ        : Heavy rain and hail with thunderstorm
+: ਗਰਜ-ਤੂਫ਼ਾਨ ਨਾਲ ਭਾਰੀ ਮੀਂਹ                : Heavy rain with thunderstorm
+: ਗਰਜ-ਤੂਫ਼ਾਨ ਨਾਲ ਹਲਕਾ ਮੀਂਹ ਅਤੇ ਗੜੇ        : Light rain and hail with thunderstorm
+: ਹਲਕੇ ਮੀਂਹ ਅਤੇ ਬਰਫ਼ ਦੀ ਬੌਛਾਰ             : Light rain and snow shower
+: ਗਰਜ-ਤੂਫ਼ਾਨ ਨਾਲ ਹਲਕਾ ਮੀਂਹ                : Light rain with thunderstorm
+: ਹਲਕੀ ਬਰਫ਼ ਦੀ ਬੌਛਾਰ                      : Light snow shower
+: ਅੰਸ਼ਿਕ ਕੋਹਰਾ                            : Partial fog
+: ਛਿਟਪੁੱਟ ਕੋਹਰਾ                           : Patchy fog
+: ਗਰਜ-ਤੂਫ਼ਾਨ ਨਾਲ ਮੀਂਹ ਅਤੇ ਗੜੇ             : Rain and hail with thunderstorm
+: ਗਰਜ-ਤੂਫ਼ਾਨ ਨਾਲ ਮੀਂਹ                     : Rain with thunderstorm
+: ਨੀਵਾਂ ਕੋਹਰਾ                             : Shallow fog
+: ਧੂੰਆਂ                                   : Smoke
+: ਝੱਖੜ                                    : Squalls
+: ਨੇੜੇ-ਤੇੜੇ ਗਰਜ-ਤੂਫ਼ਾਨ                    : Thunderstorm in vicinity
+: ਬਰਫ਼ਬਾਰੀ                                : Snow
+: ਮੀਂਹ                                    : Rain
+: ਹਲਕਾ ਮੀਂਹ, ਮੀਂਹ ਦੀ ਬੌਛਾਰ                : Light Rain, Rain Shower
+: ਮੀਂਹ ਦੀ ਬੌਛਾਰ                           : Rain Shower
+: ਕਿਤੇ-ਕਿਤੇ ਕੋਹਰਾ                         : Patches of fog
+: ਫੁਹਾਰ                                   : Drizzle
+: ਨੀਵੀਂ ਉਡਦੀ ਬਰਫ਼                         : Low drifting snow
+: ਹਲਕਾ ਮੀਂਹ ਅਤੇ ਬਰਫ਼                      : Light rain and snow
+: ਨੇੜੇ-ਤੇੜੇ ਬੌਛਾਰ                         : Shower in vicinity
+: ਮੀਂਹ ਅਤੇ ਬਰਫ਼ ਦੀ ਬੌਛਾਰ                  : Rain and snow shower
+: ਗਰਜ-ਤੂਫ਼ਾਨ                              : Thunderstorm
+: ਫੁਹਾਰ ਅਤੇ ਮੀਂਹ                          : Drizzle and rain
+: ਗਰਜ-ਤੂਫ਼ਾਨ ਨਾਲ ਗੜੇ                      : Hail with thunderstorm
+: ਧੁੰਦ                                    : Haze
+: ਹਲਕੀ ਫੁਹਾਰ ਅਤੇ ਮੀਂਹ                     : Light drizzle and rain
+: ਗਰਜ-ਤੂਫ਼ਾਨ ਨਾਲ ਹਲਕਾ ਮੀਂਹ ਅਤੇ ਛੋਟੇ ਗੜੇ/ਬਰਫ਼ ਦੇ ਦਾਣੇ: Light rain and small hail/snow pallets with thunderstorm
 113: ਸਾਫ਼ ਆਸਮਾਨ                         : Clear
 113: ਧੁੱਪਦਾਰ                             : Sunny
 116: ਅੰਸ਼ਿਕ ਬੱਦਲਾਛਾਇਆ                    : Partly cloudy
