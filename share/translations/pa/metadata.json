@@ -1,7 +1,13 @@
 {
   "code": "pa",
-  "name": "pa",
+  "name": "Punjabi",
   "locale": "pa_IN",
+  "translators": [
+    {
+      "name": "Meharwan Singh",
+      "github": "meharwansingh1"
+    }
+  ],
   "full_translation": false,
   "issue": 1031
 }
