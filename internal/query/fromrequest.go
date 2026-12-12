@@ -375,6 +375,7 @@ func isPlainTextClient(userAgent string) bool {
 		"nushell",
 		"zig",
 		"utils.web Limnoria module",
+		"freebsd-ftp",
 	}
 
 	ua := strings.ToLower(userAgent)
