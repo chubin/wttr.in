@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"net"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -259,24 +261,45 @@ func (s *WeatherService) computeResponse(
 
 	// ── Determine location string ────────────────────────────────────────
 	start := time.Now()
-	path := r.URL.Path // cleanPath(r.URL.Path) // helper: trim / and extensions
-	autoDetect := isAutoDetectPath(path)
 
-	// 0. Locate IP
-	var ipData *domain.IPData
-	var errIP error
+	// 0. Locate IP: the first answer without an error that places the client.
+	// Its country chooses the units, else the first country of the answers.
+	var (
+		ipData    *domain.IPData
+		ipCountry string
+	)
 	for _, ipLocator := range s.IPLocators {
-		ipData, errIP = ipLocator.GetIPData(clientIP)
-		if errIP == nil && ipData != nil {
+		data, err := ipLocator.GetIPData(clientIP)
+		if err != nil || data == nil {
+			continue
+		}
+		if ipCountry == "" {
+			ipCountry = data.CountryCode
+		}
+		if ipLocation(data) != "" {
+			ipData = data
 			break
 		}
+	}
+	if ipCountry != "" && (ipData == nil || ipData.CountryCode == "") {
+		data := domain.IPData{}
+		if ipData != nil {
+			data = *ipData
+		}
+		data.CountryCode = ipCountry
+		ipData = &data
 	}
 	tracker.Add("IP locating", time.Since(start))
 
 	// For testing purposes, it is possibe to simulate US-based clients
 	// by setting country code in the HTTP headers of the request.
 	if countryCode := r.Header.Get("X-Client-Country-Code"); countryCode != "" {
-		ipData.CountryCode = countryCode
+		data := domain.IPData{}
+		if ipData != nil {
+			data = *ipData
+		}
+		data.CountryCode = countryCode
+		ipData = &data
 	}
 
 	/////////////////////
@@ -300,17 +323,12 @@ func (s *WeatherService) computeResponse(
 	tracker.Add("Options parsing", time.Since(start))
 
 	locStr := opts.Location
+	// A request without a location, such as / or /v4/, is located by the IP,
+	// and so are the pages such as /:help; a given location comes first.
+	autoDetect := isAutoDetect(locStr)
 
-	if ipData != nil {
-		if autoDetect {
-			if ipData.City == "" {
-				locStr = fmt.Sprintf("%s,%s", ipData.Latitude, ipData.Longitude)
-			} else {
-				locStr = fmt.Sprintf("%s, %s, %s", ipData.City, ipData.Region, ipData.CountryCode)
-				// 	log.Printf("Using old style location for: %s, %s, %s\n", ipData.City, ipData.Region, ipData.CountryCode)
-				// 	locStr = ipData.City
-			}
-		}
+	if autoDetect && ipData != nil && ipLocation(ipData) != "" {
+		locStr = ipLocation(ipData)
 	}
 	tracker.Add("Determine location string + IP lookup", time.Since(start))
 
@@ -465,8 +483,24 @@ func reduceColors(out domain.RenderOutput, opts *options.Options) []byte {
 	}
 }
 
-func isAutoDetectPath(p string) bool {
-	return strings.Trim(p, "/") == "" || strings.HasPrefix(strings.Trim(p, "/"), ":")
+// ipLocation is the place of IP data to look up: its city, else its
+// coordinates if both are valid, else nothing.
+func ipLocation(data *domain.IPData) string {
+	if data.City != "" {
+		return fmt.Sprintf("%s, %s, %s", data.City, data.Region, data.CountryCode)
+	}
+	latitude, errLat := strconv.ParseFloat(data.Latitude, 64)
+	longitude, errLon := strconv.ParseFloat(data.Longitude, 64)
+	// The IP cache marks missing coordinates as -1000.
+	if errLat != nil || errLon != nil || !(math.Abs(latitude) <= 90) || !(math.Abs(longitude) <= 180) {
+		return ""
+	}
+
+	return fmt.Sprintf("%s,%s", data.Latitude, data.Longitude)
+}
+
+func isAutoDetect(location string) bool {
+	return location == "" || strings.HasPrefix(location, ":")
 }
 
 func getDebugInfo(
@@ -594,5 +628,5 @@ func debugCompareOneLineRendering(format string, uplinkResponse string, internal
 }
 
 func isClientInUSA(ipData *domain.IPData) bool {
-	return ipData.CountryCode == "US"
+	return ipData != nil && ipData.CountryCode == "US"
 }
