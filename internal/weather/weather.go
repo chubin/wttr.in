@@ -411,11 +411,7 @@ func (s *WeatherService) computeResponse(
 			return nil, err
 		}
 
-		if opts.NoTerminal {
-			renderOut.Content = termutil.RemoveANSI(renderOut.Content)
-		} else {
-			renderOut.Content = termutil.TruecolorTo256(renderOut.Content)
-		}
+		renderOut.Content = reduceColors(renderOut, opts)
 
 		formatOut, err = formatter.Format(&query, &renderOut)
 		if err != nil {
@@ -453,6 +449,20 @@ func (s *WeatherService) computeResponse(
 			"Cache-Control": []string{"public, max-age=600"},
 		},
 	}, nil
+}
+
+// reduceColors adapts the colours of a rendered report to the output: none
+// without a terminal, else 256 colours, unless the renderer asks to keep its
+// 24-bit ones.
+func reduceColors(out domain.RenderOutput, opts *options.Options) []byte {
+	switch {
+	case opts.NoTerminal:
+		return termutil.RemoveANSI(out.Content)
+	case out.Truecolor:
+		return out.Content
+	default:
+		return termutil.TruecolorTo256(out.Content)
+	}
 }
 
 func isAutoDetectPath(p string) bool {
