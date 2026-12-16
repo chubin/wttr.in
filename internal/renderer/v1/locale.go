@@ -110,3 +110,13 @@ func unitRain(unit bool, lang string) string {
 
 	return translation[unit]
 }
+
+// UnitWind returns the localized wind speed unit: 0 km/h, 1 mph, 2 m/s.
+func UnitWind(unit int, lang string) string {
+	return unitWind(unit, lang)
+}
+
+// UnitRain returns the localized precipitation unit, in inches when imperial.
+func UnitRain(imperial bool, lang string) string {
+	return unitRain(imperial, lang)
+}
