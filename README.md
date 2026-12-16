@@ -11,7 +11,7 @@ intended to demonstrate the power of the console-oriented services,
 
 You can see it running here: [wttr.in](https://wttr.in).
 
-[Documentation](https://wttr.in/:help) | [Usage](https://github.com/chubin/wttr.in#usage) | [One-line output](https://github.com/chubin/wttr.in#one-line-output) | [Data-rich output format](https://github.com/chubin/wttr.in#data-rich-output-format-v2) | [Map view](https://github.com/chubin/wttr.in#map-view-v3) | [Output formats](https://github.com/chubin/wttr.in#different-output-formats) | [Moon phases](https://github.com/chubin/wttr.in#moon-phases) | [Internationalization](https://github.com/chubin/wttr.in#internationalization-and-localization) | [Installation](https://github.com/chubin/wttr.in#installation)
+[Documentation](https://wttr.in/:help) | [Usage](https://github.com/chubin/wttr.in#usage) | [One-line output](https://github.com/chubin/wttr.in#one-line-output) | [Data-rich output format](https://github.com/chubin/wttr.in#data-rich-output-format-v2) | [Map view](https://github.com/chubin/wttr.in#map-view-v3) | [Polaroid view](https://github.com/chubin/wttr.in#polaroid-view-v4) | [Output formats](https://github.com/chubin/wttr.in#different-output-formats) | [Moon phases](https://github.com/chubin/wttr.in#moon-phases) | [Internationalization](https://github.com/chubin/wttr.in#internationalization-and-localization) | [Installation](https://github.com/chubin/wttr.in#installation)
 
 ## Usage
 
@@ -447,6 +447,44 @@ Terminal with inline images protocols support:
 | mintty                | Windows   |   yes         |   Sixel   |
 | Windows Terminal  |   Windows     |   [in-progress](https://github.com/microsoft/terminal/issues/448) |   Sixel   |
 | [RLogin](http://nanno.dip.jp/softlib/man/rlogin/) | Windows | yes         |   Sixel   |   |
+
+
+## Polaroid view (v4)
+
+In the experimental polaroid view, that is available under the view code `v4`,
+every moment of the forecast is a small pixel-art photo of its sky, with the weather readings below it:
+
+```
+  $ curl v4.wttr.in/Kyiv
+```
+
+or
+
+```
+  $ curl wttr.in/Kyiv?format=v4
+```
+
+![Example of v4 polaroid view](share/pics/v4-Kyiv.png)
+
+A day has four photos: morning, noon, evening and night. To see a photo for every three hours, use `v4h`:
+
+```
+  $ curl v4h.wttr.in/Kyiv?1
+```
+
+The photo follows the forecast: day or night (by the local sunrise and sunset), the sun or the moon
+in its current phase, the number of clouds, drizzle, rain, sleet or snow, fog and strong wind.
+
+There are two photos in a row, so the report fits into a terminal of 80 columns.
+The options of the standard view work here too: `0`, `1` and `2` for the number of days, `n` for noon and night only,
+`I` for a terminal with a light background, `u`, `M`, `q`, `T` and others.
+
+The view uses 24-bit colors, so it needs a terminal that supports them.
+It is also available in the browser and as PNG:
+
+```
+  $ wget wttr.in/v4/Kyiv.png
+```
 
 
 ## Different output formats

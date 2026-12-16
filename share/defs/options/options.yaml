@@ -25,6 +25,8 @@ query_options:
       - v2d
       - v2n
       - v3
+      - v4
+      - v4h
       - line
       - j1
       - j2

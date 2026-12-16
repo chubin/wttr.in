@@ -1,7 +1,7 @@
 {
-  "CAPTION_MORNING": "ﺎﻠﻠﻴﻟ",
-  "CAPTION_NOON": "ﺎﻠﻤﺳﺍﺀ",
-  "CAPTION_EVENING": "ﺎﻠﻈﻫﺭ",
-  "CAPTION_NIGHT": "ﺎﻠﺼﺑﺎﺣ",
+  "CAPTION_MORNING": "ﺎﻠﺼﺑﺎﺣ",
+  "CAPTION_NOON": "ﺎﻠﻈﻫﺭ",
+  "CAPTION_EVENING": "ﺎﻠﻤﺳﺍﺀ",
+  "CAPTION_NIGHT": "ﺎﻠﻠﻴﻟ",
   "LOCALE": "ar_TN"
 }

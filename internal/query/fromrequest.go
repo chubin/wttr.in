@@ -139,18 +139,25 @@ func ApplyAutoFixes(opts *options.Options) {
 	// Format and View are not fully orthogonal,
 	// but for the compatibility reasons the behavior should be kept:
 	// If both View and Format are both specified, Format should override View.
-	if opts.Format == "j1" || opts.Format == "j2" || opts.Format == "v2" || opts.Format == "p1" {
+	viewFormats := []string{"j1", "j2", "v2", "v4", "v4h", "p1"}
+	if util.InSlice(opts.Format, viewFormats) {
 		opts.View = opts.Format
 	}
 
 	if opts.View == "" {
-		if opts.Format == "j1" || opts.Format == "j2" || opts.Format == "v2" || opts.Format == "p1" {
+		if util.InSlice(opts.Format, viewFormats) {
 			opts.View = opts.Format
 		} else if opts.Format != "" {
 			opts.View = "line"
 		} else {
 			opts.View = "v1"
 		}
+	}
+	// The views drawing the weather for a terminal have no JSON form:
+	// asked for JSON, they give the weather data, as j1 does, unless the
+	// terminal output is forced (A).
+	if opts.Output == "json" && !opts.ForceAnsi && util.InSlice(opts.View, []string{"v1", "v2", "v2d", "v2n", "v4", "v4h"}) {
+		opts.View = "j1"
 	}
 	if opts.View == "j1" || opts.View == "j2" {
 		opts.Output = "json"
@@ -333,7 +340,7 @@ func Validate(opts *options.Options) error {
 // This is a simplified check; in a real application, you'd have a list of supported languages.
 func isValidLanguageCode(code string) bool {
 	// Simplified: assume any 2-letter lowercase code is a language
-	return len(code) == 2 && strings.ToLower(code) == code && !util.InSlice(code, []string{"v2", "v3"})
+	return len(code) == 2 && strings.ToLower(code) == code && !util.InSlice(code, []string{"v2", "v3", "v4"})
 }
 
 // isValidView checks if the provided string is a valid view name.
@@ -343,6 +350,7 @@ func isValidView(view string) bool {
 		"files", "page", "line",
 		"v1",
 		"v2", "v2d", "v2n",
+		"v4", "v4h",
 		"p1",
 		"j1", "j2",
 		"subprocess",

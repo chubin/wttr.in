@@ -101,6 +101,9 @@ type WeatherRaw []byte
 // terminal or further processing.
 type RenderOutput struct {
 	Content []byte
+	// Truecolor tells that the content's 24-bit colours are meant to reach
+	// the terminal as they are, instead of being reduced to 256 colours.
+	Truecolor bool
 }
 
 // FormatOutput represents the final output ready to be sent to the client.

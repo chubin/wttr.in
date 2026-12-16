@@ -2,6 +2,7 @@ package ansitopng
 
 import (
 	"image/color"
+	"strconv"
 
 	"github.com/rcarmo/go-te/pkg/te"
 )
@@ -33,6 +34,13 @@ func colorFromANSI(c te.Color, inverse bool) color.Color {
 		return color.RGBA{0, 205, 205, 255}
 	case "white":
 		return color.RGBA{229, 229, 229, 255}
+	}
+
+	// 24-bit color: go-te keeps it as a hex string
+	if c.Mode == te.ColorTrueColor {
+		if rgb, err := strconv.ParseUint(c.Name, 16, 24); err == nil {
+			return color.RGBA{uint8(rgb >> 16), uint8(rgb >> 8), uint8(rgb), 255}
+		}
 	}
 
 	// 256-color mode (most important for wttr.in)

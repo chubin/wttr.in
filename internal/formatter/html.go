@@ -47,8 +47,13 @@ func (f *HTMLFormatter) Format(query *domain.Query, output *domain.RenderOutput)
 		return nil, fmt.Errorf("no render output to convert to HTML")
 	}
 
-	// Convert ANSI → HTML using buildkite
-	htmlBody := terminal.Render(output.Content)
+	// Convert ANSI → HTML using buildkite, which knows only 256 colors
+	var htmlBody string
+	if output.Truecolor {
+		htmlBody = truecolorToHTML(string(output.Content))
+	} else {
+		htmlBody = terminal.Render(output.Content)
+	}
 
 	// Render the full document using the embedded template
 	data := struct {

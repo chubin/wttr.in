@@ -114,3 +114,49 @@ func TestTransparencyFlag(t *testing.T) {
 		}
 	}
 }
+
+func TestViewV4(t *testing.T) {
+	assert := assert.New(t)
+	wttrOps, err := defs.LoadDefsFromAssets()
+	assert.NoError(err, "LoadDefs")
+	p := query.NewQueryParser(wttrOps)
+	for _, view := range []string{"v4", "v4h"} {
+		for _, target := range []string{"/Kyiv?view=" + view, "/Kyiv?format=" + view, "/" + view + "/Kyiv", "http://" + view + ".wttr.in/Kyiv"} {
+			result, err := p.Parse(nil, httptest.NewRequest(http.MethodGet, target, nil), &options.Options{})
+			if !assert.NoError(err, "NoError: %s", target) {
+				continue
+			}
+			assert.Equal(view, result.View, "View: %s", target)
+			assert.Equal("Kyiv", result.Location, "Location: %s", target)
+		}
+	}
+}
+
+func TestJSONOfPictureViewsAndForceAnsi(t *testing.T) {
+	assert := assert.New(t)
+	wttrOps, err := defs.LoadDefsFromAssets()
+	assert.NoError(err, "LoadDefs")
+	p := query.NewQueryParser(wttrOps)
+	for _, tt := range []struct{ target, view, output string }{
+		{"/Kyiv.json", "j1", "json"},
+		{"/v4/Kyiv.json", "j1", "json"},
+		{"/v4h/Kyiv.json", "j1", "json"},
+		{"/Kyiv?format=v4h&output=json", "j1", "json"},
+		// A forces the terminal output, as it did before JSON became j1.
+		{"/Kyiv.json?A", "v1", "text"},
+		{"/v4/Kyiv.json?A", "v4", "text"},
+		{"/v4/Kyiv?A&output=json", "v4", "text"},
+		{"/Kyiv?format=j1", "j1", "json"},
+		{"/Kyiv?format=j1&A", "j1", "text"},
+		{"/Kyiv?format=j2&A", "j2", "text"},
+		{"/Kyiv.png", "v1", "png"},
+		{"/v4/Kyiv.png", "v4", "png"},
+	} {
+		result, err := p.Parse(nil, httptest.NewRequest(http.MethodGet, tt.target, nil), &options.Options{})
+		if !assert.NoError(err, "NoError: %s", tt.target) {
+			continue
+		}
+		assert.Equal(tt.view, result.View, "View: %s", tt.target)
+		assert.Equal(tt.output, result.Output, "Output: %s", tt.target)
+	}
+}
