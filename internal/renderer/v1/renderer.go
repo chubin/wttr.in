@@ -29,8 +29,10 @@ func NewV1Renderer() *V1Renderer {
 	}
 }
 
-// Render implements the weather.Renderer interface.
-func (r *V1Renderer) Render(query domain.Query, localizer localization.Localizer) (domain.RenderOutput, error) {
+// Render implements the weather.Renderer interface. It has a value receiver:
+// one renderer serves concurrent requests, and the direction of the language
+// is the state of one request.
+func (r V1Renderer) Render(query domain.Query, localizer localization.Localizer) (domain.RenderOutput, error) {
 	if query.Weather == nil || len(*query.Weather) == 0 {
 		return domain.RenderOutput{}, errors.New("no weather data provided")
 	}

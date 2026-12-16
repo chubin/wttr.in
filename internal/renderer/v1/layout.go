@@ -57,8 +57,14 @@ func (r *V1Renderer) printDay(day weather, opts *options.Options, l10n localizat
 
 	// Narrow mode layout
 	if opts.Narrow {
-		names := "│      " + justifyCenter(trans[1], 16) +
-			"└──────┬──────┘" + justifyCenter(trans[3], 16) + "      │"
+		// Noon and night, noon first in the reading order. The slots of a
+		// right-to-left language are reversed above: night is 0, noon is 2.
+		leftName, rightName, left, right := trans[1], trans[3], blocks[1], blocks[3]
+		if r.rightToLeft {
+			leftName, rightName, left, right = trans[3], trans[1], blocks[0], blocks[2]
+		}
+		names := "│      " + justifyCenter(leftName, 16) +
+			"└──────┬──────┘" + justifyCenter(rightName, 16) + "      │"
 
 		var ret []string
 		ret = append(ret, "                        ┌─────────────┐")
@@ -66,11 +72,9 @@ func (r *V1Renderer) printDay(day weather, opts *options.Options, l10n localizat
 		ret = append(ret, names)
 		ret = append(ret, "├──────────────────────────────┼──────────────────────────────┤")
 
-		// Merge lines from the two active blocks (Morning + Night)
+		// Merge lines from the two active blocks (Noon + Night)
 		for lineIdx := 0; lineIdx < 5; lineIdx++ {
-			left := blocks[1][lineIdx]
-			right := blocks[3][lineIdx]
-			ret = append(ret, left+right+"│")
+			ret = append(ret, left[lineIdx]+right[lineIdx]+"│")
 		}
 
 		ret = append(ret, "└──────────────────────────────┴──────────────────────────────┘")
@@ -129,15 +133,16 @@ func (r *V1Renderer) formatDate(dateStr string, opts *options.Options, l10n loca
 	}
 
 	localeStr := l10n.Text("LOCALE")
-	if err := lctime.SetLocale(localeStr); err != nil {
+	localizer, err := lctime.NewLocalizer(localeStr)
+	if err != nil {
 		return "", err
 	}
 
 	var dateName string
 	if r.rightToLeft {
-		dow := lctime.Strftime("%a", d)
-		day := lctime.Strftime("%d", d)
-		month := lctime.Strftime("%b", d)
+		dow := localizer.Strftime("%a", d)
+		day := localizer.Strftime("%d", d)
+		month := localizer.Strftime("%b", d)
 		dateName = reverse(month) + " " + day + " " + reverse(dow)
 	} else {
 		dateFormat := "%a %d %b"
@@ -149,7 +154,7 @@ func (r *V1Renderer) formatDate(dateStr string, opts *options.Options, l10n loca
 		case "zh", "zh-cn", "zh-tw":
 			dateFormat = "%b%d日%A"
 		}
-		dateName = lctime.Strftime(dateFormat, d)
+		dateName = localizer.Strftime(dateFormat, d)
 	}
 	return dateName, nil
 }
