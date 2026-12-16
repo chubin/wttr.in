@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"log"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/fogleman/gg"
@@ -19,11 +20,14 @@ import (
 
 const (
 	COLS        = 180
-	ROWS        = 100
+	ROWS        = 100 // the least height of the screen; longer texts get a taller one
+	MAX_ROWS    = 500 // the text depends on the request, so its height needs a limit
 	CHAR_WIDTH  = 8
 	CHAR_HEIGHT = 14
 	FONT_SIZE   = 13
 )
+
+var ansiEscape = regexp.MustCompile("\033\\[[0-9;]*m")
 
 var weatherSymbolWidth = map[string]int{}
 
@@ -38,7 +42,7 @@ func RenderANSI(text string, opts PNGOptions) ([]byte, error) {
 	text, graphemes := fixGraphemes(text)
 
 	// Create screen and stream
-	screen := te.NewScreen(COLS, ROWS)
+	screen := te.NewScreen(COLS, screenRows(text))
 	screen.SetMode([]int{te.ModeLNM}, false)
 
 	stream := te.NewStream(screen, false)
@@ -53,6 +57,19 @@ func RenderANSI(text string, opts PNGOptions) ([]byte, error) {
 	buf = stripBuffer(buf)
 
 	return genTerm(buf, graphemes, opts)
+}
+
+// screenRows returns a screen height that holds the whole text, so that its
+// beginning does not scroll away, up to MAX_ROWS. A line wider than the screen
+// wraps.
+func screenRows(text string) int {
+	rows := 1
+	for _, line := range strings.Split(text, "\n") {
+		width := uniseg.StringWidth(ansiEscape.ReplaceAllString(line, ""))
+		rows += 1 + max(width-1, 0)/COLS
+	}
+
+	return min(max(rows, ROWS), MAX_ROWS)
 }
 
 // screenToBuffer returns the screen content as [][]te.Cell
@@ -107,17 +124,13 @@ func stripBuffer(buf [][]te.Cell) [][]te.Cell {
 }
 
 func isEmptyLine(line []te.Cell) bool {
-	for _, c := range line {
-		if c.Data != " " && c.Data != "" {
-			return false
-		}
-	}
-	return true
+	return lineLength(line) == 0
 }
 
 func lineLength(line []te.Cell) int {
 	for i := len(line) - 1; i >= 0; i-- {
-		if line[i].Data != " " && line[i].Data != "" {
+		// A space with a 24-bit background is a part of the picture.
+		if line[i].Data != " " && line[i].Data != "" || line[i].Attr.Bg.Mode == te.ColorTrueColor {
 			return i + 1
 		}
 	}
@@ -183,7 +196,9 @@ func genTerm(buf [][]te.Cell, graphemes []string, opts PNGOptions) ([]byte, erro
 
 	dc := gg.NewContext(cols*CHAR_WIDTH, rows*CHAR_HEIGHT)
 
-	loadAndSetFont(dc, "default")
+	// A font is loaded again only when the script of the text changes.
+	font := "default"
+	loadAndSetFont(dc, font)
 
 	// Set background
 	bg := opts.Background
@@ -222,8 +237,10 @@ func genTerm(buf [][]te.Cell, graphemes []string, opts PNGOptions) ([]byte, erro
 			if data != "" && data != " " {
 				cat := scriptCategory([]rune(data)[0])
 
-				// Load and set font right before drawing
-				loadAndSetFont(dc, cat)
+				if cat != font {
+					loadAndSetFont(dc, cat)
+					font = cat
+				}
 
 				if cat == "Emoji" {
 					if img, ok := emojilib[data]; ok {
