@@ -65,7 +65,7 @@ func (p *UplinkProcessor) Route(
 	//////////////////////////////////////////
 	// Views that are not processed by the uplink.
 	// if !checkURLForPNG(r) {
-	if util.InSlice(opts.View, []string{"line", "j1", "j2", "p1", "v1", "v2", "v2d", "v2n", "files", "page", "subprocess"}) {
+	if util.InSlice(opts.View, []string{"line", "j1", "j2", "p1", "v1", "v2", "v2d", "v2n", "v4", "v4h", "files", "page", "subprocess"}) {
 		return false, nil, nil
 	}
 	// }

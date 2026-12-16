@@ -24,6 +24,7 @@ import (
 	"github.com/chubin/wttr.in/internal/renderer/subprocess"
 	v1 "github.com/chubin/wttr.in/internal/renderer/v1"
 	v2 "github.com/chubin/wttr.in/internal/renderer/v2"
+	v4 "github.com/chubin/wttr.in/internal/renderer/v4"
 	"github.com/chubin/wttr.in/internal/server"
 	"github.com/chubin/wttr.in/internal/translate"
 	"github.com/chubin/wttr.in/internal/uplink"
@@ -59,6 +60,8 @@ func srv(configFile string) error {
 		"v2":         v2.NewV2Renderer(),
 		"v2d":        v2.NewV2Renderer(),
 		"v2n":        v2.NewV2Renderer(),
+		"v4":         v4.NewV4Renderer(),
+		"v4h":        v4.NewV4Renderer(),
 		"p1":         renderer.NewPrometheusRenderer(),
 		"j1":         &renderer.J1Renderer{},
 		"j2":         &renderer.J2Renderer{},
