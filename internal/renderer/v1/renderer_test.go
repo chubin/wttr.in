@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -29,6 +30,17 @@ type testCase struct {
 type testData struct {
 	Location  domain.Location `json:"location"`
 	TestCases []testCase      `json:"testcases"`
+}
+
+func TestFormatCondHazeSmokeAndDust(t *testing.T) {
+	r := NewV1Renderer()
+	want := r.formatCond(" ", cond{WeatherCode: 248}, true, nil) // Fog
+	for _, code := range []int{125, 128, 131, 134, 137, 140, 146, 149, 152, 155, 158, 161} {
+		got := r.formatCond(" ", cond{WeatherCode: code}, true, nil)
+		if !slices.Equal(got, want) {
+			t.Errorf("weather code %d should use the fog icon", code)
+		}
+	}
 }
 
 func TestV1Renderer_Render(t *testing.T) {

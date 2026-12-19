@@ -2,6 +2,7 @@ package oneline
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/chubin/wttr.in/internal/domain"
@@ -31,6 +32,21 @@ var currentWeatherFixture = domain.WeatherRaw(`{
   }],
   "request": [{"query": "Thibodaux", "type": "City"}]
 }`)
+
+func TestRenderHazeSmokeAndDust(t *testing.T) {
+	for _, code := range []string{"125", "128", "131", "134", "137", "140", "146", "149", "152", "155", "158", "161"} {
+		ctx := &RenderContext{
+			Data:    &ParsedCurrentCondition{ConditionCode: code},
+			Options: &options.Options{},
+		}
+		if got := RenderConditionPlain(ctx); got != "=" {
+			t.Errorf("plain symbol for %s = %q, want =", code, got)
+		}
+		if got, want := strings.TrimSpace(RenderConditionEmoji(ctx)), WeatherSymbol["Fog"]; got != want {
+			t.Errorf("emoji for %s = %q, want %q", code, got, want)
+		}
+	}
+}
 
 func TestRenderPrecipitationUsesInchesForImperialFormats(t *testing.T) {
 	for name, opts := range map[string]*options.Options{
