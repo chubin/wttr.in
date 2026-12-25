@@ -643,6 +643,19 @@ For automated IPs resolution:
 - Register at [MaxMind](https://www.maxmind.com) and download **GeoLite2-City.mmdb**.
 - Place it at: `/wttr.in/data/GeoLite2-City.mmdb`
 
+Alternatively, IP geolocation can use an IP2Location BIN database, for example
+IP2Location LITE DB11, which provides country, region, city and coordinates.
+Download it from <https://download.ip2location.com/lite/> (registration is optional;
+a free account at <https://www.ip2location.com/register?id=lite> provides a download token),
+place it under `/wttr.in/data/`, and set `ip2location` instead of `geoip2` in the `ip`
+section of the configuration. Use the IPv6 version of the database
+(`IP2LOCATION-LITE-DB11.IPV6.BIN`) if the server receives IPv6 clients.
+If both `geoip2` and `ip2location` are set, GeoIP2 is tried first.
+
+IP2Location LITE data is licensed under CC BY-SA 4.0. Deployments using the LITE data
+should include an attribution such as "<Product Name> uses the IP2Location LITE database
+for IP geolocation."
+
 ### Build the Binary
 
 ```bash
@@ -691,6 +704,7 @@ ip:
   ipCacheDb: /wttr.in/cache/geoip.db
   ipCacheType: db
   geoip2: /wttr.in/data/GeoLite2-City.mmdb
+  # ip2location: /wttr.in/data/IP2LOCATION-LITE-DB11.IPV6.BIN
 
 geo:
   locationCacheDb: /wttr.in/cache/geoloc.db

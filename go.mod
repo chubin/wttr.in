@@ -12,6 +12,7 @@ require (
 	github.com/goastro/twilight v0.0.0-20220106142310-95fee74adefe
 	github.com/gookit/color v1.6.0
 	github.com/hashicorp/golang-lru/v2 v2.0.7
+	github.com/ip2location/ip2location-go/v9 v9.8.0
 	github.com/itchyny/gojq v0.12.18
 	github.com/kerrigan29a/drawille-go v0.10.2
 	github.com/kixorz/suncalc v1.0.0
@@ -51,4 +52,5 @@ require (
 	golang.org/x/sys v0.38.0 // indirect
 	golang.org/x/text v0.36.0 // indirect
 	google.golang.org/protobuf v1.36.11 // indirect
+	lukechampine.com/uint128 v1.2.0 // indirect
 )

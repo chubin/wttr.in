@@ -93,6 +93,13 @@ func srv(configFile string) error {
 		}
 		ipLocators = append(ipLocators, geoIP2)
 	}
+	if cfg.IP.IP2Location != "" {
+		ip2locationLocator, err := ip.NewIPLocatorIP2Location(cfg.IP.IP2Location)
+		if err != nil {
+			log.Fatalln("ip2location initialization error:", err)
+		}
+		ipLocators = append(ipLocators, ip2locationLocator)
+	}
 
 	ipCache, err := ip.NewCache(cfg.IP)
 	if err != nil {
