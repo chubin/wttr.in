@@ -2,16 +2,29 @@
 package v2
 
 import (
+	"math"
 	"strings"
 	"time"
+
+	"github.com/kixorz/suncalc"
 
 	"github.com/chubin/wttr.in/internal/domain"
 	"github.com/chubin/wttr.in/internal/options"
 	"github.com/chubin/wttr.in/internal/renderer/oneline"
 )
 
-// drawAstronomical — exact port of the original Python draw_astronomical function
+// Altitude of the sun (in degrees) at sunrise/sunset and at civil dawn/dusk.
+const (
+	sunriseAltitude   = -0.833
+	civilDawnAltitude = -6.0
+)
+
+// drawAstronomical draws the moon phases and the day line for the three days of the forecast.
 func drawAstronomical(loc *domain.Location, opts *options.Options) string {
+	return drawAstronomicalAt(loc, opts, time.Now())
+}
+
+func drawAstronomicalAt(loc *domain.Location, opts *options.Options, now time.Time) string {
 	if loc == nil || (loc.Latitude == 0 && loc.Longitude == 0) {
 		return ""
 	}
@@ -27,10 +40,11 @@ func drawAstronomical(loc *domain.Location, opts *options.Options) string {
 		}
 	}
 
-	dayStart := time.Now().In(locTZ).Truncate(24 * time.Hour)
+	// Columns are hours of the local clock, the same as in drawTimeScale.
+	year, month, day := now.In(locTZ).Date()
 
 	for interval := 0; interval < 72; interval++ {
-		current := dayStart.Add(time.Duration(interval) * time.Hour)
+		current := time.Date(year, month, day, interval, 0, 0, 0, locTZ)
 
 		ctx := &oneline.RenderContext{
 			Location: loc,
@@ -38,29 +52,7 @@ func drawAstronomical(loc *domain.Location, opts *options.Options) string {
 			Now:      current,
 		}
 
-		// Use the existing exported Render* functions from oneline package
-		dawnStr := oneline.RenderDawn(ctx)
-		sunriseStr := oneline.RenderSunrise(ctx)
-		sunsetStr := oneline.RenderSunset(ctx)
-		duskStr := oneline.RenderDusk(ctx)
-
-		dawnT := parseTimeStr(dawnStr, current)
-		sunriseT := parseTimeStr(sunriseStr, current)
-		sunsetT := parseTimeStr(sunsetStr, current)
-		duskT := parseTimeStr(duskStr, current)
-
-		// === Exact same logic as Python ===
-		char := "."
-		if current.Before(dawnT) || current.After(duskT) {
-			char = " "
-		} else if (dawnT.Before(current) || dawnT.Equal(current)) && current.Before(sunriseT) ||
-			(sunsetT.Before(current) || sunsetT.Equal(current)) && current.Before(duskT) {
-			char = "─"
-		} else if (sunriseT.Before(current) || sunriseT.Equal(current)) && current.Before(sunsetT) {
-			char = "━"
-		}
-
-		timeline.WriteString(char)
+		timeline.WriteString(dayLineChar(current, loc.Latitude, loc.Longitude))
 
 		// === Moon phase (exact spacing from Python) ===
 		if interval == 0 || interval == 23 || interval == 47 || interval == 69 {
@@ -77,23 +69,16 @@ func drawAstronomical(loc *domain.Location, opts *options.Options) string {
 	return moonLine.String() + "\n" + timeline.String() + "\n\n"
 }
 
-// parseTimeStr converts "HH:MM:SS" (or "??:??:??") into a time.Time on the same day as `ref`.
-// Falls back to `ref` on error — matches Python’s try/except behavior.
-func parseTimeStr(s string, ref time.Time) time.Time {
-	if s == "" || s == "??:??:??" || s == "??:??:???" {
-		return ref
-	}
+// dayLineChar returns "━" when the sun is up, "─" during the civil twilight, and " " at night.
+func dayLineChar(t time.Time, lat, lon float64) string {
+	altitude := suncalc.GetPosition(t, lat, lon).Altitude * 180 / math.Pi
 
-	// Parse time of day
-	t, err := time.Parse("15:04:05", s)
-	if err != nil {
-		return ref
+	switch {
+	case altitude >= sunriseAltitude:
+		return "━"
+	case altitude >= civilDawnAltitude:
+		return "─"
+	default:
+		return " "
 	}
-
-	// Build full timestamp on the reference date + location
-	return time.Date(
-		ref.Year(), ref.Month(), ref.Day(),
-		t.Hour(), t.Minute(), t.Second(), 0,
-		ref.Location(),
-	)
 }
