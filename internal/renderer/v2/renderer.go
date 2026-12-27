@@ -50,15 +50,16 @@ func (r *V2Renderer) Render(q domain.Query, localizer localization.Localizer) (d
 	buf.WriteString(drawDate(loc, l10n))
 
 	// Temperature diagram
+	fahrenheit := opts.UseImperial || opts.UseUscs
 	tempValues := extractAllHourlyFloat(weather, func(h domain.Hourly) string {
-		if opts.UseImperial || opts.UseUscs {
+		if fahrenheit {
 			return h.TempF
 		}
 		return h.TempC
 	})
 	tempInterp := interpolate(tempValues, 72)
 	buf.WriteString("\n")
-	buf.WriteString(DrawColoredTemperatureDiagram(tempInterp, 10, 72))
+	buf.WriteString(DrawColoredTemperatureDiagram(tempInterp, 10, 72, fahrenheit))
 
 	// Time scale
 	buf.WriteString(drawTimeScale(loc))
