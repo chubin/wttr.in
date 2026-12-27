@@ -56,7 +56,8 @@ func colorForTemp(t, minT, maxT float64) te.Color {
 
 // DrawColoredTemperatureDiagram returns the Braille temperature plot
 // with color gradient + high/low temperature labels.
-func DrawColoredTemperatureDiagram(data []float64, heightChars, widthChars int) string {
+// fahrenheit tells the unit of data, so that the same weather gets the same colors.
+func DrawColoredTemperatureDiagram(data []float64, heightChars, widthChars int, fahrenheit bool) string {
 	if len(data) == 0 {
 		return "No temperature data"
 	}
@@ -108,6 +109,9 @@ func DrawColoredTemperatureDiagram(data []float64, heightChars, widthChars int) 
 		frac := idx - float64(low)
 		t := data[low]*(1-frac) + data[high]*frac
 
+		if fahrenheit {
+			t = (t - 32) * 5 / 9 // the color limits are in °C
+		}
 		color := colorForTemp(t, FixedMinTemp, FixedMaxTemp)
 
 		for row := 0; row < len(screen.Buffer); row++ {
