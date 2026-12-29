@@ -5,6 +5,7 @@ import (
 	"log"
 	"math"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -13,19 +14,17 @@ import (
 // ──────────────────────────────────────────────────────────────────────────────
 
 func RenderConditionFullName(ctx *RenderContext) string {
-	if ctx.Options.Lang == "en" {
-		return ctx.Data.WeatherDesc
+	desc := ctx.Data.WeatherDesc
+	if ctx.Options.Lang != "en" {
+		val, err := GetStringValue(ctx.DataRaw, ".current_condition[0].lang_xx[0].value")
+		if err != nil {
+			log.Printf("[ERR: renderConditionFullName: %s]", err)
+		} else {
+			desc = val
+		}
 	}
 
-	query := fmt.Sprintf(".current_condition[0].lang_%s[0].value", "xx")
-
-	val, err := GetStringValue(ctx.DataRaw, query)
-	if err != nil {
-		log.Printf("[ERR: renderConditionFullName: %s]", err)
-		return ctx.Data.WeatherDesc
-	}
-
-	return val
+	return strings.TrimRight(desc, " ")
 }
 
 func RenderConditionCode(ctx *RenderContext) string {
