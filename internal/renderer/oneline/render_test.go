@@ -32,6 +32,41 @@ var currentWeatherFixture = domain.WeatherRaw(`{
   "request": [{"query": "Thibodaux", "type": "City"}]
 }`)
 
+func TestRenderConditionFullNameTrimsTrailingSpaces(t *testing.T) {
+	weather := domain.WeatherRaw(`{"current_condition": [{
+		"weatherDesc": [{"value": "Clear "}],
+		"lang_xx": [{"value": "Ciel clair  "}]
+	}]}`)
+	fallback := domain.WeatherRaw(`{"current_condition": [{
+		"weatherDesc": [{"value": "Partly cloudy "}]
+	}]}`)
+
+	for _, tt := range []struct {
+		name    string
+		lang    string
+		weather *domain.WeatherRaw
+		want    string
+	}{
+		{"English", "en", &weather, "[Clear] "},
+		{"translated", "fr", &weather, "[Ciel clair] "},
+		{"fallback", "fr", &fallback, "[Partly cloudy] "},
+		{"unpadded", "en", &currentWeatherFixture, "[Partly cloudy] "},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			out, err := NewOnelineRenderer().Render(domain.Query{
+				Options: &options.Options{Format: "[%C] ", Lang: tt.lang},
+				Weather: tt.weather,
+			}, nil)
+			if err != nil {
+				t.Fatalf("Render() error = %v", err)
+			}
+			if got := string(out.Content); got != tt.want {
+				t.Fatalf("Render() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestRenderPrecipitationUsesInchesForImperialFormats(t *testing.T) {
 	for name, opts := range map[string]*options.Options{
 		"imperial": {Format: "%p", UseImperial: true},
