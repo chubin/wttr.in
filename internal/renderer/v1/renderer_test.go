@@ -105,6 +105,32 @@ func TestV1Renderer_Render(t *testing.T) {
 	}
 }
 
+func TestV1RendererClearNight(t *testing.T) {
+	// The provider uses code 113 for both conditions, even with translated text.
+	raw := domain.WeatherRaw(`{
+		"current_condition": [
+			{"weatherCode":"113","weatherDesc":[{"value":"Clear "}],"lang_xx":[{"value":"Helder"}]}
+		],
+		"weather": [{"date":"2016-10-05","hourly":[
+			{"time":"1200","weatherCode":"113","weatherDesc":[{"value":"Sunny"}],"lang_xx":[{"value":"Zonnig"}]},
+			{"time":"2100","weatherCode":"113","weatherDesc":[{"value":"Clear "}],"lang_xx":[{"value":"Helder"}]}
+		]}]
+	}`)
+	query := domain.Query{
+		Weather: &raw,
+		Options: &options.Options{Lang: "nl", Narrow: true, NoCity: true, NoFollowLine: true},
+	}
+	r := NewV1Renderer()
+	output, err := r.Render(query, translate.NewBundle(assets.FS))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := r.ansiEsc.ReplaceAllString(string(output.Content), "")
+	if strings.Count(got, "_...    Helder") != 2 || !strings.Contains(got, `\   /     Zonnig`) {
+		t.Errorf("expected moons for both clear conditions and a sun at noon:\n%s", got)
+	}
+}
+
 // diffLines returns a human-readable diff of two multi-line strings
 func diffLines(got, want string) string {
 	g := strings.Split(got, "\n")

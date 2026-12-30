@@ -88,9 +88,7 @@ func (r *V1Renderer) Render(query domain.Query, localizer localization.Localizer
 	}
 
 	// Current condition
-	current := data.CurrentCondition[0]
-	cond := convertCurrentConditionToCond(current)
-	condLines := r.formatCond("", cond, true, opts)
+	condLines := r.formatCond("", dataResp.Data.Cur[0], true, opts)
 
 	// Build output using strings.Builder directly
 	var sb strings.Builder
@@ -166,22 +164,4 @@ func determineNumDays(opts *options.Options) int {
 		return 3
 	}
 	return 3 // default
-}
-
-// convertCurrentConditionToCond converts domain.CurrentCondition to v1.cond
-func convertCurrentConditionToCond(cc domain.CurrentCondition) cond {
-	c := cond{
-		FeelsLikeC:     parseInt(cc.FeelsLikeC),
-		PrecipMM:       parseFloat32(cc.PrecipMM),
-		TempC2:         parseInt(cc.TempC),
-		VisibleDistKM:  parseInt(cc.Visibility),
-		WeatherCode:    parseInt(cc.WeatherCode),
-		WindspeedKmph:  parseInt(cc.WindspeedKmph),
-		Winddir16Point: cc.Winddir16Point,
-		WeatherDesc: []struct{ Value string }{
-			{Value: getTranslatedDesc(cc.WeatherDesc, cc.LangXX, "Unknown")},
-		},
-	}
-
-	return c
 }

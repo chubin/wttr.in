@@ -331,9 +331,14 @@ func (r *V1Renderer) formatCond(prefix string, c cond, isCurrent bool, opts *opt
 	var ret []string
 
 	// Get icon
-	icon := getIcon("iconUnknown")
-	if i, ok := codes()[c.WeatherCode]; ok {
-		icon = i
+	var icon []string
+	if c.clearNight {
+		icon = getIcon("iconClearNight")
+	} else {
+		icon = codes()[c.WeatherCode]
+		if icon == nil {
+			icon = getIcon("iconUnknown")
+		}
 	}
 
 	// Inverse color adjustments

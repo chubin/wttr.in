@@ -1,6 +1,7 @@
 package v1
 
 type cond struct {
+	clearNight     bool
 	ChanceOfRain   string  `json:"chanceofrain"`
 	FeelsLikeC     int     `json:",string"`
 	PrecipMM       float32 `json:"precipMM,string"`

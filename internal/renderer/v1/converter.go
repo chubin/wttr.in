@@ -1,6 +1,8 @@
 package v1
 
 import (
+	"strings"
+
 	"github.com/chubin/wttr.in/internal/domain"
 )
 
@@ -67,9 +69,16 @@ func getTranslatedDesc(weatherDesc, langXX []domain.ValueItem, fallback string) 
 	return fallback
 }
 
+// Code 113 covers both Sunny and Clear. Use the original description before
+// localization, since the provider already distinguishes day from night.
+func isClearNight(code string, desc []domain.ValueItem) bool {
+	return code == "113" && len(desc) > 0 && strings.EqualFold(strings.TrimSpace(desc[0].Value), "Clear")
+}
+
 // Helper: convert current_condition
 func convertCondFromCurrent(cc domain.CurrentCondition) cond {
 	return cond{
+		clearNight:     isClearNight(cc.WeatherCode, cc.WeatherDesc),
 		FeelsLikeC:     parseInt(cc.FeelsLikeC),
 		PrecipMM:       parseFloat32(cc.PrecipMM),
 		TempC2:         parseInt(cc.TempC),
@@ -84,6 +93,7 @@ func convertCondFromCurrent(cc domain.CurrentCondition) cond {
 // Helper: convert hourly
 func convertCondFromHourly(h domain.Hourly) cond {
 	return cond{
+		clearNight:     isClearNight(h.WeatherCode, h.WeatherDesc),
 		ChanceOfRain:   h.ChanceOfRain,
 		FeelsLikeC:     parseInt(h.FeelsLikeC),
 		PrecipMM:       parseFloat32(h.PrecipMM),
