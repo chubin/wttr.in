@@ -5,25 +5,28 @@ import (
 	"fmt"
 	"math"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/chubin/wttr.in/internal/domain"
 )
 
-// MakeWeatherCacheKey generates a normalized, stable cache key for weather requests.
-// Lat/lon are rounded to ~100m precision to avoid cache fragmentation.
-func MakeWeatherCacheKey(lat, lon float64, lang string) string {
+// weatherFetchLang is the language used when fetching raw weather data from
+// the upstream. Raw weather payloads are language-independent: presentation is
+// localized afterwards by localization.TranslateWeather. Using a fixed fetch
+// language keeps one shared weather cache entry per location instead of one
+// per requested output language, so results do not differ between languages.
+const weatherFetchLang = "en"
+
+// MakeWeatherCacheKey generates a normalized, stable cache key for weather
+// data. Lat/lon are rounded to ~100m precision to avoid cache fragmentation.
+// The key intentionally excludes the output language: the raw payload is
+// shared across languages and localized afterwards.
+func MakeWeatherCacheKey(lat, lon float64) string {
 	// Round to 4 decimal places (~11 meter precision)
 	lat = math.Round(lat*10000) / 10000
 	lon = math.Round(lon*10000) / 10000
 
-	lang = strings.ToLower(strings.TrimSpace(lang))
-	if lang == "" {
-		lang = "en"
-	}
-
-	return fmt.Sprintf("weather:wwo:%.4f:%.4f:%s", lat, lon, lang)
+	return fmt.Sprintf("weather:wwo:%.4f:%.4f", lat, lon)
 }
 
 // CachedWeatherClient wraps the original WeatherClient with disk/memory caching
@@ -52,8 +55,11 @@ func NewCachedWeatherClient(
 }
 
 // GetWeather returns weather data, using cache when possible.
-func (c *CachedWeatherClient) GetWeather(lat, lon float64, lang string) ([]byte, error) {
-	key := MakeWeatherCacheKey(lat, lon, lang)
+// The language argument is accepted for the Weatherer interface but does not
+// select the cached payload: every output language shares the same raw weather
+// data, which is localized later by TranslateWeather.
+func (c *CachedWeatherClient) GetWeather(lat, lon float64, _ string) ([]byte, error) {
+	key := MakeWeatherCacheKey(lat, lon)
 
 	// 1. Fast path: check cache
 	if entry := c.cacher.Get(key); entry != nil {
@@ -63,7 +69,7 @@ func (c *CachedWeatherClient) GetWeather(lat, lon float64, lang string) ([]byte,
 	// 2. Try to become the leader (coalescing)
 	if c.cacher.SetInProgressIfNotExists(key) {
 		// We are the one fetching
-		return c.fetchAndCache(key, lat, lon, lang)
+		return c.fetchAndCache(key, lat, lon)
 	}
 
 	// 3. Another goroutine is already fetching → wait for it
@@ -71,7 +77,7 @@ func (c *CachedWeatherClient) GetWeather(lat, lon float64, lang string) ([]byte,
 }
 
 // fetchAndCache performs the actual upstream request and stores the result.
-func (c *CachedWeatherClient) fetchAndCache(key string, lat, lon float64, lang string) ([]byte, error) {
+func (c *CachedWeatherClient) fetchAndCache(key string, lat, lon float64) ([]byte, error) {
 	// Ensure we always clean up the in-progress state
 	defer func() {
 		if r := recover(); r != nil {
@@ -80,7 +86,7 @@ func (c *CachedWeatherClient) fetchAndCache(key string, lat, lon float64, lang s
 		}
 	}()
 
-	body, err := c.client.GetWeather(lat, lon, lang)
+	body, err := c.client.GetWeather(lat, lon, weatherFetchLang)
 	if err != nil {
 		c.cacher.Remove(key) // do not cache errors
 		return nil, fmt.Errorf("weather upstream error: %w", err)
